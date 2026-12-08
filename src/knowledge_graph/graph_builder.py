@@ -1,4 +1,4 @@
-import networkx as nx
+﻿import networkx as nx
 
 
 class KnowledgeGraphBuilder:
@@ -14,17 +14,19 @@ class KnowledgeGraphBuilder:
         self.graph.add_node(
             entity_name,
             label=entity.get("label", "UNKNOWN"),
-            source=entity.get("source", "unknown")
+            source=entity.get("source", "unknown"),
+            normalized_name=entity.get("normalized_name")
         )
 
-    def add_relationship(self, source, target, relation):
+    def add_relationship(self, source, target, relation, **attributes):
         if source not in self.graph or target not in self.graph:
             return
 
         self.graph.add_edge(
             source,
             target,
-            relation=relation
+            relation=relation,
+            **attributes
         )
 
     def get_graph(self):
