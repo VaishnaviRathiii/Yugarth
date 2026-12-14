@@ -1,0 +1,193 @@
+{
+  "name": "YUGARTH Evidence Retrieval Pilot",
+  "version": "1.1",
+  "dataset": "Siddham Texts Archive",
+  "record_count": 427,
+  "grades": [
+    "relevant",
+    "partial",
+    "irrelevant"
+  ],
+  "metric_policy": {
+    "strict_precision": "Only relevant counts as relevant.",
+    "inclusive_precision": "Relevant and partial count as relevant.",
+    "denominator": "Number of results actually returned.",
+    "ndcg_gains": {
+      "relevant": 2,
+      "partial": 1,
+      "irrelevant": 0
+    },
+    "ndcg_discount": "gain / log2(rank + 1)",
+    "macro_ndcg": "Arithmetic mean of per-query nDCG scores.",
+    "ndcg_cutoff": 5
+  },
+  "queries": [
+    {
+      "query_id": "Q1",
+      "query": "land grants and donations made by kings",
+      "returned_count": 5,
+      "judgments": [
+        [
+          "IN00516",
+          "relevant"
+        ],
+        [
+          "IN00531",
+          "relevant"
+        ],
+        [
+          "IN00529",
+          "relevant"
+        ],
+        [
+          "IN00515",
+          "relevant"
+        ],
+        [
+          "IN02072",
+          "relevant"
+        ]
+      ]
+    },
+    {
+      "query_id": "Q2",
+      "query": "Buddhist images and religious establishments",
+      "returned_count": 5,
+      "judgments": [
+        [
+          "IN00029",
+          "relevant"
+        ],
+        [
+          "IN00073",
+          "relevant"
+        ],
+        [
+          "IN00116",
+          "relevant"
+        ],
+        [
+          "IN00118",
+          "relevant"
+        ],
+        [
+          "IN00122",
+          "relevant"
+        ]
+      ]
+    },
+    {
+      "query_id": "Q3",
+      "query": "villages and administrative divisions",
+      "returned_count": 5,
+      "judgments": [
+        [
+          "IN02030",
+          "relevant"
+        ],
+        [
+          "IN00203",
+          "irrelevant"
+        ],
+        [
+          "IN02067",
+          "relevant"
+        ],
+        [
+          "IN00131",
+          "relevant"
+        ],
+        [
+          "IN00130",
+          "relevant"
+        ]
+      ]
+    },
+    {
+      "query_id": "Q4",
+      "query": "genealogy and royal family lineage",
+      "returned_count": 5,
+      "judgments": [
+        [
+          "IN00219",
+          "partial"
+        ],
+        [
+          "IN00002",
+          "partial"
+        ],
+        [
+          "IN00193",
+          "relevant"
+        ],
+        [
+          "IN00036",
+          "relevant"
+        ],
+        [
+          "IN00522",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "query_id": "Q5",
+      "query": "Samudragupta and his military achievements",
+      "returned_count": 5,
+      "judgments": [
+        [
+          "IN00004",
+          "partial"
+        ],
+        [
+          "IN00002",
+          "partial"
+        ],
+        [
+          "IN00003",
+          "partial"
+        ],
+        [
+          "IN00008",
+          "irrelevant"
+        ],
+        [
+          "IN00019",
+          "partial"
+        ]
+      ]
+    },
+    {
+      "query_id": "Q6",
+      "query": "donations made by merchants and individuals",
+      "returned_count": 3,
+      "judgments": [
+        [
+          "IN00103",
+          "relevant"
+        ],
+        [
+          "IN00104",
+          "partial"
+        ],
+        [
+          "IN00166",
+          "partial"
+        ]
+      ]
+    }
+  ],
+  "judgment_policy": {
+    "method": "Manual inspection of retrieved inscription text and metadata.",
+    "labels": {
+      "relevant": "Direct evidence supporting the query.",
+      "partial": "Related evidence that only partially addresses the query.",
+      "irrelevant": "No meaningful evidence supporting the query."
+    },
+    "limitations": [
+      "Judgments have not been independently validated by domain experts.",
+      "Only judged retrieved records are included; unjudged corpus records are not assumed irrelevant.",
+      "This is a pilot benchmark, not a comprehensive gold-standard evaluation."
+    ]
+  }
+}

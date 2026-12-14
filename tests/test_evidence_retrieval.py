@@ -120,3 +120,22 @@ def test_records_without_valid_text_are_rejected():
 
     with pytest.raises(ValueError):
         EvidenceRetriever(records)
+
+
+
+def test_search_uses_historical_query_expansion():
+    records = [
+        {
+            "id": "IN_TEST01",
+            "title": "Ancient Copper Plate",
+            "text": "The king granted gr\u0101ma to a br\u0101hma\u1e47a as agrah\u0101ra.",
+            "source_name": "Test Archive"
+        }
+    ]
+
+    retriever = EvidenceRetriever(records)
+    results = retriever.search("land grants", top_k=1)
+
+    assert len(results) == 1
+    assert results[0]["id"] == "IN_TEST01"
+    assert "gr\u0101ma" in results[0]["evidence"]

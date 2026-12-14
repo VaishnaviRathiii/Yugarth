@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from .query_expansion import expand_query
 
 
 class EvidenceRetriever:
@@ -44,6 +45,7 @@ class EvidenceRetriever:
             lowercase=True,
             ngram_range=(1, 2),
             sublinear_tf=True,
+            stop_words="english",
             token_pattern=r"(?u)\b\w+\b"
         )
 
@@ -75,7 +77,8 @@ class EvidenceRetriever:
         if not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1:
             raise ValueError("top_k must be a positive integer.")
 
-        query_vector = self.vectorizer.transform([query.strip()])
+        expanded_query = expand_query(query)
+        query_vector = self.vectorizer.transform([expanded_query])
 
         scores = cosine_similarity(
             query_vector,
