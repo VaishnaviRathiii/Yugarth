@@ -147,5 +147,33 @@ class TestHistoricalEntityExtractor(unittest.TestCase):
         )
 
 
+
+    def test_bhuta_is_not_classified_as_person_in_body(self):
+        entities = self.extractor.extract_entities(
+            "sarvva-bh\u016bta-hita-sukh\u0101ya"
+        )
+
+        self.assertFalse(
+            any(
+                e["label"] == "PERSON"
+                and e["text"].casefold() == "bh\u016bta"
+                for e in entities
+            )
+        )
+
+    def test_bhuta_is_preserved_as_title_person_candidate(self):
+        entities = self.extractor._extract_title_persons(
+            "Sanjeli Charter of Bh\u016bta"
+        )
+
+        self.assertTrue(
+            any(
+                e["text"] == "Bh\u016bta"
+                and e["label"] == "PERSON"
+                and e["source_field"] == "title"
+                for e in entities
+            )
+        )
+
 if __name__ == "__main__":
     unittest.main()
