@@ -179,7 +179,6 @@ class HistoricalEntityExtractor:
             "Dharmāditya",
             "Dharmaditya",
             "Khiṅgāla",
-            "Bhūta",
             "Mahānāman",
             "Candravarman",
             "Sūryavarman",
@@ -367,7 +366,7 @@ class HistoricalEntityExtractor:
         """
         return self._find_phrases(
             title,
-            self.known_persons,
+            self.known_persons + ["Bh\u016bta"],
             "PERSON",
             "title",
             method="known_person_title_match",
