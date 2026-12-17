@@ -1,6 +1,4 @@
-
-from platform import node
-import xml.etree.ElementTree as ET
+﻿import xml.etree.ElementTree as ET
 
 from src.preprocessing.siddham_parser import get_text
 
@@ -32,54 +30,30 @@ def test_gap_attributes_are_preserved():
     assert get_text(ET.fromstring(xml)) == "[illegible: 3 character]"
 
 
-def get_text(element):
-    """Extract TEI text while preserving editorial uncertainty."""
+def test_line_break_becomes_space():
+    xml = f'<p xmlns="{NS}">vajra<lb/>dhara</p>'
+    assert get_text(ET.fromstring(xml)) == "vajra dhara"
 
-    def process(node):
-        tag = node.tag.split("}")[-1] if isinstance(node.tag, str) else ""
 
-        if tag == "gap":
-            quantity = node.attrib.get("quantity")
-            unit = node.attrib.get("unit")
-            extent = node.attrib.get("extent")
-            reason = node.attrib.get("reason", "unknown")
+def test_nested_text_and_child_tail_are_preserved():
+    xml = f'<p xmlns="{NS}">Before <hi>middle</hi> after</p>'
+    assert get_text(ET.fromstring(xml)) == "Before middle after"
 
-            if quantity and unit:
-                return f"[{reason}: {quantity} {unit}]"
-            if extent:
-                return f"[{reason}: {extent}]"
-            return f"[{reason}]"
 
-        if tag == "lb":
-            return " "
+def test_text_after_choice_is_preserved():
+    xml = f'<p xmlns="{NS}">Read <choice><sic>ph</sic><corr>p</corr></choice> here</p>'
+    assert get_text(ET.fromstring(xml)) == "Read p here"
 
-        if tag == "choice":
-            corr = node.find("{http://www.tei-c.org/ns/1.0}corr")
-            sic = node.find("{http://www.tei-c.org/ns/1.0}sic")
-            selected = corr if corr is not None else sic
+def test_adjacent_unclear_elements_preserve_reading():
+    xml = f'<p xmlns="{NS}">sph<choice><unclear>u</unclear><unclear>ā</unclear></choice>ra</p>'
+    assert get_text(ET.fromstring(xml)) == "sph[unclear: u][unclear: ā]ra"
 
-            if selected is not None:
-                return process(selected)
 
-        parts = []
+def test_choice_without_sic_or_corr_preserves_children():
+    xml = f'<choice xmlns="{NS}"><unclear>u</unclear><unclear>ā</unclear></choice>'
+    assert get_text(ET.fromstring(xml)) == "[unclear: u][unclear: ā]"
 
-        if node.text:
-            parts.append(node.text)
 
-        for child in node:
-            parts.append(process(child))
-
-            if child.tail:
-                parts.append(child.tail)
-
-        content = "".join(parts)
-
-        if tag == "unclear":
-            return f"[unclear: {content}]"
-
-        if tag == "supplied":
-            return f"[supplied: {content}]"
-
-        return content
-
-    return " ".join(process(element).split())
+def test_gap_tail_and_following_choice_are_preserved():
+    xml = f'<p xmlns="{NS}"><gap reason="illegible"/>sph<choice><unclear>u</unclear><unclear>ā</unclear></choice>ra</p>'
+    assert get_text(ET.fromstring(xml)) == "[illegible]sph[unclear: u][unclear: ā]ra"

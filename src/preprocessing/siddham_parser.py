@@ -26,64 +26,57 @@ def get_metadata_value(root, tag):
 def get_text(element):
     """Extract TEI text while preserving editorial uncertainty."""
 
-    parts = []
-
     def process(node):
+        if not isinstance(node.tag, str):
+            return ""
+
+        tag = node.tag.split("}")[-1]
+
+        if tag == "gap":
+            quantity = node.attrib.get("quantity")
+            unit = node.attrib.get("unit")
+            extent = node.attrib.get("extent")
+            reason = node.attrib.get("reason", "unknown")
+
+            if quantity and unit:
+                return f"[{reason}: {quantity} {unit}]"
+            if extent:
+                return f"[{reason}: {extent}]"
+            return f"[{reason}]"
+
+        if tag == "lb":
+            return " "
+
+        if tag == "choice":
+            corr = node.find("{http://www.tei-c.org/ns/1.0}corr")
+            sic = node.find("{http://www.tei-c.org/ns/1.0}sic")
+            selected = corr if corr is not None else sic
+
+            if selected is not None:
+                return process(selected)
+
+        parts = []
+
         if node.text:
             parts.append(node.text)
 
         for child in node:
-            tag = child.tag.split("}")[-1] if isinstance(child.tag, str) else ""
-
-            if tag == "gap":
-                attributes = child.attrib
-
-                quantity = attributes.get("quantity")
-                unit = attributes.get("unit")
-                extent = attributes.get("extent")
-                reason = attributes.get("reason", "unknown")
-
-                if quantity and unit:
-                    marker = f"[{reason}: {quantity} {unit}]"
-                elif extent:
-                    marker = f"[{reason}: {extent}]"
-                else:
-                    marker = f"[{reason}]"
-
-                parts.append(f" {marker} ")
-
-            elif tag == "lb":
-                parts.append(" ")
-
-            elif tag == "choice":
-                # Prefer corrected reading; fall back to original reading.
-                corr = child.find("{http://www.tei-c.org/ns/1.0}corr")
-                sic = child.find("{http://www.tei-c.org/ns/1.0}sic")
-
-                selected = corr if corr is not None else sic
-
-                if selected is not None:
-                    process(selected)
-
-            elif tag == "unclear":
-                parts.append("[unclear: ")
-                process(child)
-                parts.append("]")
-
-            elif tag == "supplied":
-                parts.append("[supplied: ")
-                process(child)
-                parts.append("]")
-
-            else:
-                process(child)
+            parts.append(process(child))
 
             if child.tail:
                 parts.append(child.tail)
 
-    process(element)
+        content = "".join(parts)
 
-    return " ".join("".join(parts).split())
+        if tag == "unclear":
+            return f"[unclear: {content}]"
+
+        if tag == "supplied":
+            return f"[supplied: {content}]"
+
+        return content
+
+    return " ".join(process(element).split())
 
 
 def parse_xml_file(xml_path):
