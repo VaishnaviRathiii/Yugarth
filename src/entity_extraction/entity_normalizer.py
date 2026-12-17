@@ -1,19 +1,26 @@
 
 import re
+import unicodedata
 
 
 class EntityNormalizer:
 
     def normalize(self, entity_text):
-        """Normalize whitespace without changing the original meaning."""
+        """Normalize Unicode and whitespace without losing diacritics."""
 
         if not isinstance(entity_text, str):
             raise TypeError("Entity must be a string.")
 
-        return re.sub(r"\s+", " ", entity_text).strip()
+        # Standardize equivalent Unicode representations.
+        text = unicodedata.normalize("NFC", entity_text)
+
+        # Normalize whitespace.
+        text = re.sub(r"\s+", " ", text).strip()
+
+        return text
 
     def normalize_label(self, label):
-        """Map reliable generic spaCy labels to YUGARTH categories."""
+        """Map supported labels to YUGARTH entity categories."""
 
         label_mapping = {
             "PERSON": "PERSON",
@@ -22,3 +29,18 @@ class EntityNormalizer:
         }
 
         return label_mapping.get(label, "OTHER")
+
+    def canonicalize(self, entity_text, aliases=None):
+        """Resolve explicitly defined historical name variants."""
+
+        normalized = self.normalize(entity_text)
+
+        if not aliases:
+            return normalized
+
+        alias_lookup = {
+            self.normalize(alias).casefold(): self.normalize(canonical)
+            for alias, canonical in aliases.items()
+        }
+
+        return alias_lookup.get(normalized.casefold(), normalized)
