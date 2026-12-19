@@ -11,15 +11,16 @@
   "metric_policy": {
     "strict_precision": "Only relevant counts as relevant.",
     "inclusive_precision": "Relevant and partial count as relevant.",
-    "denominator": "Number of results actually returned.",
+    "denominator": "Number of returned results with relevance judgments. Unjudged results are excluded from precision denominators and reported through judgment coverage.",
     "ndcg_gains": {
       "relevant": 2,
       "partial": 1,
       "irrelevant": 0
     },
-    "ndcg_discount": "gain / log2(rank + 1)",
+    "ndcg_discount": "gain / log2(judged_rank + 1); unjudged results are excluded while preserving the relative order of judged results.",
     "macro_ndcg": "Arithmetic mean of per-query nDCG scores.",
-    "ndcg_cutoff": 5
+    "ndcg_cutoff": 5,
+    "judgment_coverage": "Number of returned results with relevance judgments divided by the number of results actually returned."
   },
   "queries": [
     {

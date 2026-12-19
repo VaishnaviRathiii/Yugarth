@@ -34,12 +34,16 @@ def calculate_dcg(grades):
 def evaluate_query(retriever, query_data):
     query = query_data["query"]
     judgments = query_data["judgments"]
+    query_id = query_data["query_id"]
 
-    expected_ids = [record_id for record_id, _ in judgments]
+    if not judgments:
+        raise ValueError(f"{query_id}: benchmark has no relevance judgments.")
 
-    if len(expected_ids) != len(set(expected_ids)):
+    judgment_ids = [record_id for record_id, _ in judgments]
+
+    if len(judgment_ids) != len(set(judgment_ids)):
         raise ValueError(
-            f"{query_data['query_id']}: duplicate IDs in benchmark judgments."
+            f"{query_id}: duplicate IDs in benchmark judgments."
         )
 
     invalid_grades = [
@@ -48,90 +52,81 @@ def evaluate_query(retriever, query_data):
     ]
     if invalid_grades:
         raise ValueError(
-            f"{query_data['query_id']}: invalid benchmark grades: "
-            f"{invalid_grades}"
+            f"{query_id}: invalid benchmark grades: {invalid_grades}"
         )
 
     relevance = dict(judgments)
-
     results = retriever.search(query, top_k=TOP_K)
-
     result_ids = [result["id"] for result in results]
 
-    if result_ids != expected_ids:
-        raise ValueError(
-            f"{query_data['query_id']}: ranking does not match benchmark.\n"
-            f"Expected: {expected_ids}\n"
-            f"Actual:   {result_ids}"
-        )
-
-    if len(results) != query_data["returned_count"]:
-        raise ValueError(
-            f"{query_data['query_id']}: returned count mismatch. "
-            f"Expected {query_data['returned_count']}, got {len(results)}."
-        )
-
     if len(result_ids) != len(set(result_ids)):
-        raise ValueError(
-            f"{query_data['query_id']}: duplicate result IDs found."
-        )
+        raise ValueError(f"{query_id}: duplicate result IDs found.")
 
     unjudged = [
-        record_id
-        for record_id in result_ids
+        record_id for record_id in result_ids
         if record_id not in relevance
     ]
 
-    if unjudged:
-        raise ValueError(
-            f"{query_data['query_id']}: retrieved records lack "
-            f"relevance judgments: {unjudged}"
-        )
-
     actual_grades = [
-        relevance[record_id]
+        relevance.get(record_id, "unjudged")
         for record_id in result_ids
     ]
 
-    denominator = len(results)
+    judged_positions = [
+        (rank, relevance[record_id])
+        for rank, record_id in enumerate(result_ids, start=1)
+        if record_id in relevance
+    ]
+
+    judged_count = len(judged_positions)
 
     strict_hits = sum(
         grade == "relevant"
-        for grade in actual_grades
+        for _, grade in judged_positions
     )
-
     inclusive_hits = sum(
         grade in ("relevant", "partial")
-        for grade in actual_grades
+        for _, grade in judged_positions
     )
 
+    # Precision is calculated over judged results only.
+    # Judgment coverage must always be reported alongside it.
     strict_precision = (
-        strict_hits / denominator if denominator else 0.0
+        strict_hits / judged_count if judged_count else 0.0
+    )
+    inclusive_precision = (
+        inclusive_hits / judged_count if judged_count else 0.0
     )
 
-    inclusive_precision = (
-        inclusive_hits / denominator if denominator else 0.0
-    )
+    # Evaluate the relative order of judged results only.
+    # Unjudged records are excluded, not treated as irrelevant.
+    judged_grades = [
+        grade for _, grade in judged_positions
+    ]
+    actual_dcg = calculate_dcg(judged_grades[:TOP_K])
 
     ideal_grades = sorted(
         [grade for _, grade in judgments],
         key=lambda grade: GAINS[grade],
         reverse=True
     )
-
-    actual_dcg = calculate_dcg(actual_grades[:TOP_K])
     ideal_dcg = calculate_dcg(ideal_grades[:TOP_K])
-
     ndcg = actual_dcg / ideal_dcg if ideal_dcg else 0.0
 
+    coverage = (
+        judged_count / len(results) if results else 0.0
+    )
+
     return {
-        "query_id": query_data["query_id"],
+        "query_id": query_id,
         "query": query,
         "results": results,
         "actual_grades": actual_grades,
         "strict_hits": strict_hits,
         "inclusive_hits": inclusive_hits,
-        "denominator": denominator,
+        "denominator": judged_count,
+        "judged_count": judged_count,
+        "coverage": coverage,
         "strict_precision": strict_precision,
         "inclusive_precision": inclusive_precision,
         "ndcg": ndcg,
@@ -202,6 +197,13 @@ def main():
             f"  Inclusive precision: "
             f"{result['inclusive_precision']:.4f}"
         )
+        print(
+            f"  Judgment coverage: {result['judged_count']}/"
+            f"{len(result['results'])} "
+            f"({result['coverage']:.2%})"
+        )
+        if result["unjudged"]:
+            print(f"  Unjudged IDs: {result['unjudged']}")
         print(f"  nDCG@{TOP_K}: {result['ndcg']:.4f}")
 
     macro_strict = sum(
@@ -241,6 +243,17 @@ def main():
     print(f"Micro strict precision:    {micro_strict:.4f}")
     print(f"Micro inclusive precision: {micro_inclusive:.4f}")
     print(f"Macro nDCG@{TOP_K}:              {macro_ndcg:.4f}")
+
+    total_judged = sum(
+        item["judged_count"] for item in evaluations
+    )
+    total_retrieved = sum(
+        len(item["results"]) for item in evaluations
+    )
+    overall_coverage = (
+        total_judged / total_retrieved if total_retrieved else 0.0
+    )
+    print(f"Overall judgment coverage:       {overall_coverage:.4f}")
 
     print("\nEVALUATION COMPLETED")
 

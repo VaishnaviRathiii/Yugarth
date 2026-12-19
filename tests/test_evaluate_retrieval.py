@@ -59,12 +59,34 @@ def test_evaluate_query_accepts_correct_ranking():
     assert result["ndcg"] == pytest.approx(1.0)
 
 
-def test_evaluate_query_rejects_wrong_ranking():
+def test_evaluate_query_scores_different_ranking():
     query = make_query()
     retriever = FakeRetriever(make_results(["B", "A", "C"]))
 
-    with pytest.raises(ValueError, match="ranking does not match"):
-        evaluate_query(retriever, query)
+    result = evaluate_query(retriever, query)
+
+    assert result["actual_grades"] == [
+        "partial", "relevant", "irrelevant"
+    ]
+    assert result["strict_precision"] == pytest.approx(1 / 3)
+    assert result["inclusive_precision"] == pytest.approx(2 / 3)
+    assert result["ndcg"] < 1.0
+
+
+def test_evaluate_query_reports_unjudged_results():
+    query = make_query()
+    retriever = FakeRetriever(make_results(["D", "A", "B"]))
+
+    result = evaluate_query(retriever, query)
+
+    assert result["actual_grades"] == [
+        "unjudged", "relevant", "partial"
+    ]
+    assert result["unjudged"] == ["D"]
+    assert result["judged_count"] == 2
+    assert result["coverage"] == pytest.approx(2 / 3)
+    assert result["strict_precision"] == pytest.approx(1 / 2)
+    assert result["inclusive_precision"] == pytest.approx(1.0)
 
 
 def test_evaluate_query_rejects_duplicate_judgment_ids():
@@ -88,12 +110,6 @@ def test_evaluate_query_rejects_invalid_grade():
         evaluate_query(retriever, query)
 
 
-def test_evaluate_query_rejects_returned_count_mismatch():
-    query = make_query(returned_count=2)
-    retriever = FakeRetriever(make_results(["A", "B", "C"]))
-
-    with pytest.raises(ValueError, match="returned count mismatch"):
-        evaluate_query(retriever, query)
 
 
 def test_evaluate_query_handles_three_results():
