@@ -1,4 +1,4 @@
-﻿import json
+import json
 from collections import defaultdict
 
 from .graph_builder import KnowledgeGraphBuilder
@@ -64,6 +64,23 @@ class KnowledgeGraphPipeline:
         with open(file_path, "r", encoding="utf-8") as file:
             records = json.load(file)
 
+        labels_by_text = {}
+
+        for record in records:
+            for entity in record.get("entities", []):
+                entity_name = entity.get("text")
+
+                if entity_name:
+                    labels_by_text.setdefault(entity_name, set()).add(
+                        entity.get("label", "UNKNOWN")
+                    )
+
+        conflicting_labels = {
+            name
+            for name, labels in labels_by_text.items()
+            if len(labels) > 1
+        }
+
         for record in records:
             record_id = record.get("id") or record.get("record_id")
 
@@ -75,7 +92,7 @@ class KnowledgeGraphPipeline:
             self._add_entity_occurrences(
                 record_id,
                 record.get("entities", []),
-                set()
+                conflicting_labels
             )
 
         return self.builder.get_graph()

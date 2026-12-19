@@ -5234,8 +5234,8 @@
       <data key="d10">candragupta</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">4854</data>
-      <data key="d14">4865</data>
+      <data key="d13">4832</data>
+      <data key="d14">4843</data>
       <data key="d15">0.85</data>
       <data key="d16">candragupta</data>
     </edge>
@@ -8394,8 +8394,8 @@
       <data key="d10">candraguptasya</data>
       <data key="d11">known_person_inflection_match</data>
       <data key="d12">text</data>
-      <data key="d13">716</data>
-      <data key="d14">730</data>
+      <data key="d13">718</data>
+      <data key="d14">732</data>
       <data key="d15">0.8</data>
       <data key="d16">Candragupta</data>
     </edge>
@@ -8414,8 +8414,8 @@
       <data key="d10">candraguptasya</data>
       <data key="d11">known_person_inflection_match</data>
       <data key="d12">text</data>
-      <data key="d13">459</data>
-      <data key="d14">473</data>
+      <data key="d13">435</data>
+      <data key="d14">449</data>
       <data key="d15">0.8</data>
       <data key="d16">Candragupta</data>
     </edge>
@@ -9714,8 +9714,8 @@
       <data key="d10">kumāraguptasya</data>
       <data key="d11">known_person_inflection_match</data>
       <data key="d12">text</data>
-      <data key="d13">558</data>
-      <data key="d14">572</data>
+      <data key="d13">534</data>
+      <data key="d14">548</data>
       <data key="d15">0.8</data>
       <data key="d16">Kumāragupta</data>
     </edge>
@@ -12094,8 +12094,8 @@
       <data key="d10">toramāṇa</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">1275</data>
-      <data key="d14">1283</data>
+      <data key="d13">1276</data>
+      <data key="d14">1284</data>
       <data key="d15">0.85</data>
       <data key="d16">toramāṇa</data>
     </edge>
@@ -13284,8 +13284,8 @@
       <data key="d10">rudrasena</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">803</data>
-      <data key="d14">812</data>
+      <data key="d13">779</data>
+      <data key="d14">788</data>
       <data key="d15">0.85</data>
       <data key="d16">rudrasena</data>
     </edge>
@@ -13914,8 +13914,8 @@
       <data key="d10">viṣṇugupta</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">2167</data>
-      <data key="d14">2177</data>
+      <data key="d13">2171</data>
+      <data key="d14">2181</data>
       <data key="d15">0.85</data>
       <data key="d16">viṣṇugupta</data>
     </edge>
@@ -13924,8 +13924,8 @@
       <data key="d10">viṣṇugupta</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">1535</data>
-      <data key="d14">1545</data>
+      <data key="d13">1576</data>
+      <data key="d14">1586</data>
       <data key="d15">0.85</data>
       <data key="d16">viṣṇugupta</data>
     </edge>
@@ -13944,8 +13944,8 @@
       <data key="d10">rāmagupta</data>
       <data key="d11">known_person_body_match</data>
       <data key="d12">text</data>
-      <data key="d13">207</data>
-      <data key="d14">216</data>
+      <data key="d13">183</data>
+      <data key="d14">192</data>
       <data key="d15">0.85</data>
       <data key="d16">rāmagupta</data>
     </edge>

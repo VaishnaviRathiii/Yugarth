@@ -307,3 +307,49 @@ def test_pipeline_builds_graph_from_separate_datasets(tmp_path):
         assert graph.in_degree("IN00002") == 0
 
         assert graph["Stela::ARTIFACT"]["IN00001"][0]["confidence"] == 0.95
+
+
+def test_build_from_file_preserves_conflicting_entity_labels(tmp_path):
+    records = [
+        {
+            "id": "IN00119",
+            "title": "Stela",
+            "entities": [
+                {
+                    "text": "Stela",
+                    "label": "ARTIFACT",
+                    "source": "artifact_dictionary",
+                    "evidence": "Stela",
+                    "source_field": "title",
+                    "start": 0,
+                    "end": 5,
+                    "confidence": 0.90
+                },
+                {
+                    "text": "Stela",
+                    "label": "INSCRIPTION_TYPE",
+                    "source": "inscription_type_dictionary",
+                    "evidence": "Stela",
+                    "source_field": "title",
+                    "start": 0,
+                    "end": 5,
+                    "confidence": 0.95
+                }
+            ]
+        }
+    ]
+
+    input_file = tmp_path / "entities.json"
+    input_file.write_text(
+        json.dumps(records, ensure_ascii=False),
+        encoding="utf-8"
+    )
+
+    pipeline = KnowledgeGraphPipeline()
+    graph = pipeline.build_from_file(input_file)
+
+    assert "Stela::ARTIFACT" in graph
+    assert "Stela::INSCRIPTION_TYPE" in graph
+    assert graph.nodes["Stela::ARTIFACT"]["label"] == "ARTIFACT"
+    assert graph.nodes["Stela::INSCRIPTION_TYPE"]["label"] == "INSCRIPTION_TYPE"
+    assert graph.number_of_edges() == 2

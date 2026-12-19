@@ -59,18 +59,6 @@
         "start": 4832,
         "end": 4843,
         "confidence": 0.85
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 5571,
-        "end": 5576,
-        "confidence": 0.85
       }
     ]
   },
@@ -2090,18 +2078,6 @@
         "start": 41,
         "end": 52,
         "confidence": 0.9
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 612,
-        "end": 617,
-        "confidence": 0.85
       }
     ]
   },
@@ -4316,18 +4292,6 @@
         "start": 9,
         "end": 20,
         "confidence": 0.95
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 1086,
-        "end": 1091,
-        "confidence": 0.85
       }
     ]
   },
@@ -5480,18 +5444,6 @@
         "start": 19,
         "end": 24,
         "confidence": 0.9
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 454,
-        "end": 459,
-        "confidence": 0.85
       }
     ]
   },
@@ -5531,18 +5483,6 @@
         "start": 8,
         "end": 15,
         "confidence": 0.95
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 1092,
-        "end": 1097,
-        "confidence": 0.85
       }
     ]
   },
@@ -9773,18 +9713,6 @@
         "start": 38,
         "end": 45,
         "confidence": 0.99
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 1922,
-        "end": 1927,
-        "confidence": 0.85
       }
     ]
   },
@@ -10277,18 +10205,6 @@
         "start": 12,
         "end": 23,
         "confidence": 0.95
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 1968,
-        "end": 1973,
-        "confidence": 0.85
       }
     ]
   },
@@ -11372,18 +11288,6 @@
         "start": 36,
         "end": 43,
         "confidence": 0.99
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 381,
-        "end": 386,
-        "confidence": 0.85
       }
     ]
   },
@@ -12854,20 +12758,7 @@
     "source_name": "Siddham Texts Archive",
     "source_url": "https://zenodo.org/records/2574362",
     "original_file": "IN01002_TEI.xml",
-    "entities": [
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 4415,
-        "end": 4420,
-        "confidence": 0.85
-      }
-    ]
+    "entities": []
   },
   {
     "id": "IN01003",
@@ -13754,30 +13645,6 @@
         "start": 9,
         "end": 14,
         "confidence": 0.95
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 481,
-        "end": 486,
-        "confidence": 0.85
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 1542,
-        "end": 1547,
-        "confidence": 0.85
       }
     ]
   },
@@ -14900,18 +14767,6 @@
         "start": 15,
         "end": 30,
         "confidence": 0.9
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 307,
-        "end": 312,
-        "confidence": 0.85
       }
     ]
   },
@@ -15290,18 +15145,6 @@
         "start": 32,
         "end": 38,
         "confidence": 0.99
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 42,
-        "end": 47,
-        "confidence": 0.85
       }
     ]
   },
@@ -15545,18 +15388,6 @@
         "start": 33,
         "end": 40,
         "confidence": 0.99
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 489,
-        "end": 494,
-        "confidence": 0.85
       }
     ]
   },
@@ -17888,18 +17719,6 @@
         "start": 10,
         "end": 27,
         "confidence": 0.95
-      },
-      {
-        "text": "bhūta",
-        "normalized_name": "bhūta",
-        "original_label": null,
-        "label": "PERSON",
-        "source": "known_person_body_match",
-        "source_field": "text",
-        "evidence": "bhūta",
-        "start": 760,
-        "end": 765,
-        "confidence": 0.85
       }
     ]
   },
