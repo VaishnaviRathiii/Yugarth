@@ -2,21 +2,27 @@
 
 
 class KnowledgeGraphBuilder:
+
     def __init__(self):
         self.graph = nx.MultiDiGraph()
 
-    def add_entity(self, entity):
+    def add_entity(self, entity, entity_id=None):
         entity_name = entity.get("text")
 
         if not entity_name:
-            return
+            return None
+
+        node_id = entity_id or entity_name
 
         self.graph.add_node(
-            entity_name,
+            node_id,
+            text=entity_name,
             label=entity.get("label", "UNKNOWN"),
             source=entity.get("source", "unknown"),
             normalized_name=entity.get("normalized_name")
         )
+
+        return node_id
 
     def add_relationship(self, source, target, relation, **attributes):
         if source not in self.graph or target not in self.graph:

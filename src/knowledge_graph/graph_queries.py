@@ -1,30 +1,72 @@
-class GraphQueries:
+﻿class GraphQueries:
 
     def __init__(self, graph):
         self.graph = graph
 
+    def _resolve_nodes(self, entity_name):
+        if entity_name in self.graph:
+            return [entity_name]
+
+        return [
+            node
+            for node, data in self.graph.nodes(data=True)
+            if data.get("text") == entity_name
+        ]
+
     def get_all_entities(self):
-        return list(self.graph.nodes(data=True))
+        return [
+            (node, data)
+            for node, data in self.graph.nodes(data=True)
+            if data.get("label") != "DOCUMENT"
+        ]
 
     def get_entity_details(self, entity_name):
-        if entity_name not in self.graph:
+        matches = self._resolve_nodes(entity_name)
+
+        if not matches:
             return None
+
+        details = [
+            {
+                "entity": node,
+                "attributes": self.graph.nodes[node],
+                "relationships": list(
+                    self.graph.edges(node, data=True)
+                )
+            }
+            for node in matches
+        ]
+
+        if len(details) == 1:
+            return details[0]
 
         return {
             "entity": entity_name,
-            "attributes": self.graph.nodes[entity_name],
-            "relationships": list(
-                self.graph.edges(entity_name, data=True)
-            )
+            "matches": details
         }
 
     def get_connected_entities(self, entity_name):
-        if entity_name not in self.graph:
-            return []
+        matches = self._resolve_nodes(entity_name)
+        connected = []
 
-        return list(self.graph.neighbors(entity_name))
+        for node in matches:
+            connected.extend(self.graph.neighbors(node))
+
+        return list(dict.fromkeys(connected))
 
     def get_entity_count(self):
+        return sum(
+            1 for _, data in self.graph.nodes(data=True)
+            if data.get("label") != "DOCUMENT"
+        )
+
+    def get_document_count(self):
+        return sum(
+            1 for _, data in self.graph.nodes(data=True)
+            if data.get("label") == "DOCUMENT"
+        )
+
+    def get_total_node_count(self):
         return self.graph.number_of_nodes()
 
     def get_relationship_count(self):

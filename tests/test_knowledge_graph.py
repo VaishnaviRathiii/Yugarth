@@ -158,3 +158,152 @@ def test_pipeline_preserves_occurrence_metadata(tmp_path):
                for _, _, data in occurrences)
 
     assert graph.nodes["Ashoka"]["label"] == "PERSON"
+
+def test_graph_queries_support_ambiguous_entity_names():
+    builder = KnowledgeGraphBuilder()
+
+    builder.add_entity(
+        {"text": "Stela", "label": "ARTIFACT"},
+        entity_id="Stela::ARTIFACT"
+    )
+    builder.add_entity(
+        {"text": "Stela", "label": "INSCRIPTION_TYPE"},
+        entity_id="Stela::INSCRIPTION_TYPE"
+    )
+
+    builder.graph.add_node("IN00001", label="DOCUMENT")
+    builder.graph.add_node("IN00002", label="DOCUMENT")
+
+    builder.add_relationship(
+        "Stela::ARTIFACT", "IN00001", "APPEARS_IN"
+    )
+    builder.add_relationship(
+        "Stela::INSCRIPTION_TYPE", "IN00002", "APPEARS_IN"
+    )
+
+    queries = GraphQueries(builder.get_graph())
+
+    result = queries.get_entity_details("Stela")
+
+    assert result is not None
+    assert len(result["matches"]) == 2
+
+    assert {
+        match["attributes"]["label"]
+        for match in result["matches"]
+    } == {"ARTIFACT", "INSCRIPTION_TYPE"}
+
+    assert set(queries.get_connected_entities("Stela")) == {
+        "IN00001", "IN00002"
+    }
+
+
+def test_relationship_analyzer_supports_ambiguous_entity_names():
+    builder = KnowledgeGraphBuilder()
+
+    builder.add_entity(
+        {"text": "Stela", "label": "ARTIFACT"},
+        entity_id="Stela::ARTIFACT"
+    )
+    builder.add_entity(
+        {"text": "Stela", "label": "INSCRIPTION_TYPE"},
+        entity_id="Stela::INSCRIPTION_TYPE"
+    )
+
+    builder.graph.add_node("IN00001", label="DOCUMENT")
+    builder.graph.add_node("IN00002", label="DOCUMENT")
+
+    builder.add_relationship(
+        "Stela::ARTIFACT", "IN00001", "APPEARS_IN"
+    )
+    builder.add_relationship(
+        "Stela::INSCRIPTION_TYPE", "IN00002", "APPEARS_IN"
+    )
+
+    analyzer = RelationshipAnalyzer(builder.get_graph())
+    relationships = analyzer.find_relationships("Stela")
+
+    assert len(relationships) == 2
+    assert {
+        relationship["target"]
+        for relationship in relationships
+    } == {"IN00001", "IN00002"}
+
+def test_pipeline_builds_graph_from_separate_datasets(tmp_path):
+        cleaned_records = [
+            {
+                "id": "IN00001",
+                "title": "Record One",
+                "source_name": "Siddham"
+            },
+            {
+                "id": "IN00002",
+                "title": "Record Two",
+                "source_name": "Siddham"
+            }
+        ]
+
+        extracted_records = [
+            {
+                "record_id": "IN00001",
+                "entities": [
+                    {
+                        "text": "Stela",
+                        "label": "ARTIFACT",
+                        "source": "artifact_dictionary",
+                        "evidence": "Stela",
+                        "source_field": "title",
+                        "start": 0,
+                        "end": 5,
+                        "confidence": 0.95
+                    },
+                    {
+                        "text": "Stela",
+                        "label": "INSCRIPTION_TYPE",
+                        "source": "inscription_type_dictionary",
+                        "evidence": "Stela",
+                        "source_field": "text",
+                        "start": 10,
+                        "end": 15,
+                        "confidence": 0.90
+                    }
+                ]
+            },
+            {
+                "record_id": "IN00002",
+                "entities": []
+            }
+        ]
+
+        cleaned_file = tmp_path / "cleaned.json"
+        extracted_file = tmp_path / "extracted.json"
+
+        cleaned_file.write_text(
+            json.dumps(cleaned_records),
+            encoding="utf-8"
+        )
+
+        extracted_file.write_text(
+            json.dumps(extracted_records),
+            encoding="utf-8"
+        )
+
+        pipeline = KnowledgeGraphPipeline()
+
+        graph = pipeline.build_from_files(
+            cleaned_file,
+            extracted_file
+        )
+
+        assert graph.number_of_nodes() == 4
+        assert graph.number_of_edges() == 2
+
+        assert graph.nodes["IN00001"]["label"] == "DOCUMENT"
+        assert graph.nodes["IN00002"]["label"] == "DOCUMENT"
+
+        assert graph.nodes["Stela::ARTIFACT"]["label"] == "ARTIFACT"
+        assert graph.nodes["Stela::INSCRIPTION_TYPE"]["label"] == "INSCRIPTION_TYPE"
+
+        assert graph.in_degree("IN00002") == 0
+
+        assert graph["Stela::ARTIFACT"]["IN00001"][0]["confidence"] == 0.95
